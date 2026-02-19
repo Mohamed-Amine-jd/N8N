@@ -1,0 +1,218 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -80,
+        -16
+      ],
+      "id": "ecc45bde-842b-402c-b4b1-1652a5366f26",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "latitude",
+              "value": "36.8065"
+            },
+            {
+              "name": "longitude",
+              "value": "10.1815"
+            },
+            {
+              "name": "current_weather",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        -16
+      ],
+      "id": "e52c2e5e-0b88-4454-854e-09572f51767a",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "1675ccde-2e0b-4a04-aed9-cfbeff43bc56",
+              "leftValue": "={{ $json.current_weather.temperature }}",
+              "rightValue": 13,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        416,
+        -16
+      ],
+      "id": "7c617bb0-1d35-4b5f-95e7-79e14c55be18",
+      "name": "If"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        656,
+        80
+      ],
+      "id": "6dbfde7d-0a6d-40c9-bc90-3fd4467065d7",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2d9b06ec-5ebb-49cd-805a-8581f76af02f",
+              "name": "current_weather.temperature",
+              "value": "={{ $json.current_weather.temperature }}",
+              "type": "number"
+            },
+            {
+              "id": "621acab2-31a4-44fa-9e20-19a4146f67de",
+              "name": "Mohamed Amine",
+              "value": "=le temppp est  {{ $json.current_weather.temperature }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        656,
+        -128
+      ],
+      "id": "028880cc-2625-4048-be57-016664e6b804",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "sendTo": "mohamedaminejandoubi35@gmail.com",
+        "subject": "salut  ",
+        "message": "={{ $json['Mohamed Amine'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        848,
+        -128
+      ],
+      "id": "2b54a5e2-c065-4d1a-947a-089e57ebcdf2",
+      "name": "Send a message",
+      "webhookId": "5d4a649a-a1f6-4c97-9d4d-8c87c24be387",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "fBGGyocCePhwmkpb",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "b1d8d7e7-8dc2-46c7-bb70-2dfa2a371d13",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cbde74ecef36cfd30fc8d15a40972e5d1ffdea58ac1df7451e0717b6f4093103"
+  },
+  "id": "XVup33APeX6n0494",
+  "tags": []
+}
