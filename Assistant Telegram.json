@@ -1,0 +1,352 @@
+{
+  "name": "Assistant Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "aae23142-8621-4449-8953-6b75f0b9cc7c",
+      "name": "Telegram Trigger",
+      "webhookId": "2faae229-a192-4b3a-b2a8-f93557b61ce1",
+      "credentials": {
+        "telegramApi": {
+          "id": "YWkdiiBUtwZAAjwx",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "météo",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "e5a88220-746d-4213-89ad-92f9ec08819f"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "météo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "896cfb49-98bf-49ee-9917-1041b618de91",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "note",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "note"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ce1ae73f-134f-4cab-afe6-a401c9a51e14",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "joke",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "joke"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        -16
+      ],
+      "id": "91e3c8f8-1137-42d4-b17a-3e97f86a4737",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "url": "=https://wttr.in/{{ $json.message.text.replace('météo', '').trim() }}?format=3",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        464,
+        -176
+      ],
+      "id": "ebd0879f-5039-4219-984c-ab357fd65efe",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=🌤️ {{ $json.data }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        -176
+      ],
+      "id": "6e7ebd1a-e19a-44f6-89d0-b1ae6eb2d68e",
+      "name": "Send a text message",
+      "webhookId": "ba31e9bd-4ac9-412d-93d6-de1bbf993a9c",
+      "credentials": {
+        "telegramApi": {
+          "id": "YWkdiiBUtwZAAjwx",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1dE4ChaKHyzUsfL_s2hXOMHsps5WISrVsN9oeoTg_v1Y",
+          "mode": "list",
+          "cachedResultName": "telegram project",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dE4ChaKHyzUsfL_s2hXOMHsps5WISrVsN9oeoTg_v1Y/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Feuille 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dE4ChaKHyzUsfL_s2hXOMHsps5WISrVsN9oeoTg_v1Y/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Note": "={{ $json.message.text.replace('note:', '').trim() }}"
+          },
+          "matchingColumns": [
+            "ss"
+          ],
+          "schema": [
+            {
+              "id": "Note",
+              "displayName": "Note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        432,
+        -16
+      ],
+      "id": "3e4cbd2f-883f-49b9-867c-a9dd870c208a",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "qsVkD06lS0ovKJyu",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "✅ Note ajoutée !",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        640,
+        -16
+      ],
+      "id": "42e40034-6450-4916-be17-369e30c73c58",
+      "name": "Send a text message1",
+      "webhookId": "fb72f253-c986-419d-a8ca-59baed261dc3",
+      "credentials": {
+        "telegramApi": {
+          "id": "YWkdiiBUtwZAAjwx",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://official-joke-api.appspot.com/random_joke",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        464,
+        176
+      ],
+      "id": "d2aed940-42dc-4b2f-b690-47b7841409bc",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=😄 {{ $json.setup }} ... {{ $json.punchline }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        176
+      ],
+      "id": "1a134bb0-e486-4479-b18c-85cadc1352f1",
+      "name": "Send a text message2",
+      "webhookId": "5d94ddab-baf8-443b-9067-e1aed16c8fcd",
+      "credentials": {
+        "telegramApi": {
+          "id": "YWkdiiBUtwZAAjwx",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "be6394a7-e11f-457c-adcd-cb38b2f50879",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8b18008a7ac612f56c42627e247c508de3ecc49b3ff06855871cdb5263bbde4c"
+  },
+  "id": "x4UVb3IleB0DtDgO",
+  "tags": []
+}
