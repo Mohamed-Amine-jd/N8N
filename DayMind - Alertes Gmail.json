@@ -1,0 +1,311 @@
+{
+  "name": "DayMind - Alertes Gmail 📧",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {
+          "labelIds": [
+            "INBOX"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -224,
+        -48
+      ],
+      "id": "37482fc6-d053-494e-a611-7849e92b1f4f",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "uRQDpZXP82UCubdR",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyse cet email et détermine s'il est urgent ou important.\n\nDe : {{ $json.From }}\nSujet : {{ $json.Subject }}\nMessage : {{ $json.snippet }}\n\nUn email est urgent/important si :\n- Il contient des mots comme urgent, ASAP, important, \n  critique, deadline, réunion, rappel, paiement, \n  problème, erreur, alerte, attention\n- Il vient d'un collègue, manager, client ou banque\n- Il demande une action rapide\n- Il parle d'argent, de rendez-vous ou de problème\n\nRéponds UNIQUEMENT avec ce JSON sans aucun texte :\n{\n  \"important\": true,\n  \"raison\": \"pourquoi c'est important\",\n  \"resume\": \"résumé en 1 phrase courte\",\n  \"priorite\": \"haute, moyenne ou faible\"\n}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        32,
+        -48
+      ],
+      "id": "80928417-e605-4da9-87db-98274caacb2e",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "google/gemini-2.0-flash-001",
+          "mode": "list",
+          "cachedResultName": "google/gemini-2.0-flash-001"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -32,
+        144
+      ],
+      "id": "8996b0c6-72a9-4f84-ad39-b0968def7706",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "FcPEdeOvD7NOKXBs",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "90e56412-7491-4d9f-88be-e3e09b6412f6",
+              "leftValue": "={{ $('AI Agent').first().json.output.includes('\"important\": true') }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        576,
+        -48
+      ],
+      "id": "c14461c5-6214-4848-8684-c1b169e99818",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "6601305716",
+        "text": "=🔴 Email Important reçu !\n\n📧 De : {{ $json.from }}\n📌 Sujet : {{ $json.subject }}\n📝 Résumé : {{ $json.resume }}\n⚡ Priorité : {{ $json.priorite }}\n💡 Raison : {{ $json.raison }}\n\nVérifie ta boîte Gmail ! 👀",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        800,
+        -160
+      ],
+      "id": "f5e475f5-f81f-4ca6-b7d6-0ac0dc9d2c91",
+      "name": "Send a text message",
+      "webhookId": "7d793b3a-a5fd-493a-8b93-e6f6698ff61a",
+      "credentials": {
+        "telegramApi": {
+          "id": "YWkdiiBUtwZAAjwx",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a907b34c-bd24-4ab7-bcc9-d290df71afb4",
+              "name": "from",
+              "value": "={{ $('Gmail Trigger').first().json.From }}",
+              "type": "string"
+            },
+            {
+              "id": "419c6418-9cbb-466c-9b2c-8cdb2211cc6f",
+              "name": "subject",
+              "value": "={{ $('Gmail Trigger').first().json.Subject }}",
+              "type": "string"
+            },
+            {
+              "id": "125eb2ce-2b9a-4422-a37c-754ea83c114c",
+              "name": "resume",
+              "value": "={{ JSON.parse($('AI Agent').first().json.output.replace(/```json\\n|```/g, '').trim()).resume }}",
+              "type": "string"
+            },
+            {
+              "id": "dff43831-0f7d-43a8-bdb7-ebc7cfc381d2",
+              "name": "priorite",
+              "value": "={{ JSON.parse($('AI Agent').first().json.output.replace(/```json|```/g, '').trim()).priorite }}",
+              "type": "string"
+            },
+            {
+              "id": "b8780027-e0dd-4718-89c8-2c63e46e0286",
+              "name": "raison",
+              "value": "={{ JSON.parse($('AI Agent').first().json.output.replace(/```json|```/g, '').trim()).raison }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        352,
+        -48
+      ],
+      "id": "cb9c1f1e-061a-4a5f-847c-a44726401be5",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        128,
+        160
+      ],
+      "id": "739094c3-120b-46e4-8ca7-64a36e12ce0a",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        160
+      ],
+      "id": "44c67ead-19b7-49e2-8d7d-ae2b8acaf37b",
+      "name": "Think"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        800,
+        80
+      ],
+      "id": "6293f0ba-da4a-44e6-9e6d-ed3e5239448c",
+      "name": "No Operation, do nothing"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3edc8e23-af3a-4291-bc45-3b20e7d77bf8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8b18008a7ac612f56c42627e247c508de3ecc49b3ff06855871cdb5263bbde4c"
+  },
+  "id": "YKaq3dZskWQNDNLA",
+  "tags": []
+}

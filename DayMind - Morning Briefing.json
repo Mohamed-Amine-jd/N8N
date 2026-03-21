@@ -1,0 +1,149 @@
+{
+  "name": "DayMind - Morning Briefing",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "461160dd-f2c0-4a62-984a-89194460a834",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=36.8065&longitude=10.1815&current=temperature_2m,weathercode&timezone=Africa/Tunis",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "1efe4fcf-87e8-4adb-bf57-1ed6905d844a",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1NiVf5whidJhBGKc3pURZQVoJvJ7toFWGX5OidC3wWLg",
+          "mode": "list",
+          "cachedResultName": "DayMind - Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1NiVf5whidJhBGKc3pURZQVoJvJ7toFWGX5OidC3wWLg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Tâches",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1NiVf5whidJhBGKc3pURZQVoJvJ7toFWGX5OidC3wWLg/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Statut",
+              "lookupValue": "En cours"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        384,
+        0
+      ],
+      "id": "46fc7505-81dc-4396-9815-343aea0cc00f",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "qsVkD06lS0ovKJyu",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "6601305716",
+        "text": "=🌅 Bonjour Med Amine !\n\n🌤️ Météo Tunis : {{ $('HTTP Request').first().json.current.temperature_2m }}°C\n\n📋 Tâches du jour : Consulte ta liste !\n\n💡 Conseil : Commence par la tâche la plus difficile !\n\nBonne journée ! 💪",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        592,
+        0
+      ],
+      "id": "aef3c8d2-8b41-4a84-aecf-dfde7ee05a3b",
+      "name": "Send a text message",
+      "webhookId": "2662a9dc-c436-4e76-9262-9e57e391d5b7",
+      "credentials": {
+        "telegramApi": {
+          "id": "YWkdiiBUtwZAAjwx",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3cb9ddae-c4ff-4de3-b603-a21ffb4ac576",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8b18008a7ac612f56c42627e247c508de3ecc49b3ff06855871cdb5263bbde4c"
+  },
+  "id": "6vrjDTTDFYB6dkYI",
+  "tags": []
+}

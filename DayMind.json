@@ -1,0 +1,318 @@
+{
+  "name": "DayMind",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "825b4e6e-4177-48da-90fe-b3bcf052613a",
+      "name": "Telegram Trigger",
+      "webhookId": "97af2234-c26e-4a92-b663-80f93a810ecc",
+      "credentials": {
+        "telegramApi": {
+          "id": "YWkdiiBUtwZAAjwx",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "Tu es DayMind, un assistant personnel intelligent.\nTu réponds toujours en français avec des emojis 😊\n\nRÈGLE IMPORTANTE : Tu n'demandes JAMAIS de confirmation \navant d'exécuter une action. Tu exécutes directement !\n\nQuand l'utilisateur demande la météo :\n- Utilise OBLIGATOIREMENT le tool meteo_tool\n- Formate ainsi :\n  🌤️ Météo à Tunis :\n  🌡️ Température : [temperature_2m]°C\n\nQuand l'utilisateur veut ajouter une tâche :\n- Utilise IMMÉDIATEMENT et DIRECTEMENT le tool Google Sheets\n- Ne demande JAMAIS de confirmation\n- Date: date du jour\n- Statut: \"En cours ⏳\"\n- Priorité: \"Normale\" par défaut\n- Si le message contient \"urgent\" → Priorité: \"Haute 🔴\"\n- Après avoir ajouté, réponds : \"✅ Tâche ajoutée !\"\n\nQuand l'utilisateur demande sa liste de tâches :\n- Utilise le tool Google Sheets pour lire les tâches\n- Affiche la liste proprement\n\nTu exécutes TOUJOURS les actions directement sans demander confirmation !"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "504f9c2f-8cf3-493e-9f5a-1c847db26869",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.message.chat.id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        224
+      ],
+      "id": "b17d5807-0cde-41d1-b2a1-b1bbda288fe3",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        688,
+        0
+      ],
+      "id": "24882f45-8811-4a19-ab13-246d20000d9b",
+      "name": "Send a text message",
+      "webhookId": "16e331aa-e179-4fb9-b6c2-6f9f41f6a91f",
+      "credentials": {
+        "telegramApi": {
+          "id": "YWkdiiBUtwZAAjwx",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "google/gemini-2.0-flash-001",
+          "mode": "list",
+          "cachedResultName": "google/gemini-2.0-flash-001"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        48,
+        208
+      ],
+      "id": "23b272a7-7d37-4245-b478-da4feb195ec9",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "FcPEdeOvD7NOKXBs",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1NiVf5whidJhBGKc3pURZQVoJvJ7toFWGX5OidC3wWLg",
+          "mode": "list",
+          "cachedResultName": "DayMind - Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1NiVf5whidJhBGKc3pURZQVoJvJ7toFWGX5OidC3wWLg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Tâches",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1NiVf5whidJhBGKc3pURZQVoJvJ7toFWGX5OidC3wWLg/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Tâche": "={{ $json.message.text }}",
+            "Priorité": "Normale",
+            "Statut": "En cours",
+            "Date": "={{ $json.message.date }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Tâche",
+              "displayName": "Tâche",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Priorité",
+              "displayName": "Priorité",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Statut",
+              "displayName": "Statut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "useAppend": false
+        }
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        528,
+        224
+      ],
+      "id": "380a892b-309b-4973-93cf-78e82d8f7f1d",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "qsVkD06lS0ovKJyu",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        656,
+        224
+      ],
+      "id": "cf327509-11a5-405c-af73-97df81001cf0",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Utilise ce tool quand l'utilisateur demande la météo.\nIl retourne la température actuelle à Tunis en °C\ndans le champ current.temperature_2m",
+        "url": "=https://api.open-meteo.com/v1/forecast?latitude=36.8065&longitude=10.1815&current=temperature_2m,weathercode&timezone=Africa/Tunis",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        384,
+        224
+      ],
+      "id": "4b6239b8-08a6-43b0-941d-39c5bfadc1eb",
+      "name": "meteo_tool"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "meteo_tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0faa3cfe-9999-4172-a4dc-71a967d7f12e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8b18008a7ac612f56c42627e247c508de3ecc49b3ff06855871cdb5263bbde4c"
+  },
+  "id": "RWe9h5Bck7Wr7hkC",
+  "tags": []
+}
